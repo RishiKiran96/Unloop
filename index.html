@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111412" />
+    <meta name="description" content="A private, device-local habit and craving tracker." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Unloop</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PRIVATE · ON THIS DEVICE</p>
+          <h1>Unloop</h1>
+        </div>
+        <button id="installButton" class="icon-button install-button" hidden aria-label="Install app">Install</button>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <section id="todayView" class="view active" aria-labelledby="todayTitle">
+          <div class="date-row">
+            <div>
+              <p id="todayLabel" class="muted"></p>
+              <h2 id="todayTitle">Log the moment</h2>
+            </div>
+            <div class="today-total"><span id="todayTotal">0</span><small>today</small></div>
+          </div>
+
+          <div class="log-grid" aria-label="Quick logging buttons">
+            <button class="log-card craving" data-log="craving">
+              <span class="log-icon" aria-hidden="true">◌</span>
+              <span class="log-copy"><strong>Craving</strong><small>Tap when it starts</small></span>
+              <span id="count-craving" class="log-count">0</span>
+            </button>
+            <button class="log-card bong" data-log="bong">
+              <span class="log-icon" aria-hidden="true">♨</span>
+              <span class="log-copy"><strong>Bong shot</strong><small>Record one shot</small></span>
+              <span id="count-bong" class="log-count">0</span>
+            </button>
+            <button class="log-card cigarette" data-log="cigarette">
+              <span class="log-icon" aria-hidden="true">↗</span>
+              <span class="log-copy"><strong>Cigarette</strong><small>Record one cigarette</small></span>
+              <span id="count-cigarette" class="log-count">0</span>
+            </button>
+            <button class="log-card masturbation" data-log="masturbation">
+              <span class="log-icon" aria-hidden="true">◇</span>
+              <span class="log-copy"><strong>Masturbated</strong><small>Record one time</small></span>
+              <span id="count-masturbation" class="log-count">0</span>
+            </button>
+          </div>
+
+          <article id="pauseCard" class="pause-card" hidden>
+            <div>
+              <p class="eyebrow">CRAVING RECORDED</p>
+              <h3>What reward are you seeking?</h3>
+              <p class="muted">Try a substitute once. You can still log a bong shot at any time.</p>
+            </div>
+            <div class="chip-row" id="rewardChips">
+              <button data-reward="relaxation">Relaxation</button>
+              <button data-reward="sleep">Sleep</button>
+              <button data-reward="boredom relief">Boredom relief</button>
+              <button data-reward="switching off">Switching off</button>
+              <button data-reward="a break">A break</button>
+            </div>
+            <div id="replacementArea"></div>
+          </article>
+
+          <section class="recent-section">
+            <div class="section-heading">
+              <h3>Latest today</h3>
+              <button id="clearTodayButton" class="text-button">Edit log</button>
+            </div>
+            <div id="recentList" class="event-list"></div>
+          </section>
+        </section>
+
+        <section id="statsView" class="view" aria-labelledby="statsTitle">
+          <div class="section-heading stats-heading">
+            <div><p class="eyebrow">YOUR PATTERN</p><h2 id="statsTitle">Statistics</h2></div>
+            <select id="statsRange" aria-label="Statistics period">
+              <option value="7">7 days</option>
+              <option value="14">14 days</option>
+              <option value="30">30 days</option>
+            </select>
+          </div>
+
+          <div id="summaryCards" class="summary-grid"></div>
+
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h3>Daily counts</h3><p class="muted">Tap a legend item to show or hide it</p></div></div>
+            <div id="chartLegend" class="legend"></div>
+            <div id="dailyChart" class="chart-scroll" aria-label="Daily event count chart"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Craving control</h3><p class="muted">Patterns in your recorded entries</p></div></div>
+            <div id="controlInsights" class="insight-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Craving intensity</h3><p class="muted">Only cravings where you selected an intensity</p></div></div>
+            <div id="intensityBars" class="intensity-bars"></div>
+          </article>
+        </section>
+
+        <section id="calendarView" class="view" aria-labelledby="calendarTitle">
+          <div class="section-heading stats-heading">
+            <div><p class="eyebrow">12-WEEK VIEW</p><h2 id="calendarTitle">Calendar</h2></div>
+            <select id="calendarMetric" aria-label="Calendar metric">
+              <option value="bong">Bong shots</option>
+              <option value="craving">Cravings</option>
+              <option value="cigarette">Cigarettes</option>
+              <option value="masturbation">Masturbation</option>
+            </select>
+          </div>
+          <article class="panel heatmap-panel">
+            <div id="heatmap" class="heatmap" aria-label="Activity calendar"></div>
+            <div class="heat-legend"><span>Less</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>More</span></div>
+          </article>
+          <article class="panel">
+            <h3 id="selectedDayTitle">Tap a day</h3>
+            <div id="selectedDayEvents" class="event-list"><p class="empty">Choose a square to see that day's log.</p></div>
+          </article>
+        </section>
+
+        <section id="settingsView" class="view" aria-labelledby="settingsTitle">
+          <div><p class="eyebrow">CONTROL & BACKUP</p><h2 id="settingsTitle">Settings</h2></div>
+
+          <article class="panel setting-panel">
+            <div><h3>Goal</h3><p class="muted">This changes the language, never your data.</p></div>
+            <select id="goalSelect" aria-label="Tracking goal">
+              <option value="observe">Observe my pattern</option>
+              <option value="reduce">Gradually reduce</option>
+              <option value="stop">Stop completely</option>
+            </select>
+          </article>
+
+          <article class="panel setting-panel">
+            <div><h3>Backup your data</h3><p class="muted">Export before clearing browser storage or changing phones.</p></div>
+            <div class="button-stack">
+              <button id="exportJsonButton" class="secondary-button">Export complete backup</button>
+              <button id="exportCsvButton" class="secondary-button">Export CSV</button>
+              <label class="secondary-button file-label">Import backup<input id="importInput" type="file" accept="application/json,.json" /></label>
+            </div>
+          </article>
+
+          <article class="panel privacy-panel">
+            <span class="shield" aria-hidden="true">✓</span>
+            <div><h3>Stored locally</h3><p class="muted">No login, analytics, ads, cloud sync, or external network requests. Your entries remain in this browser profile.</p></div>
+          </article>
+
+          <article class="panel danger-panel">
+            <div><h3>Erase everything</h3><p class="muted">Removes the logs and settings from this browser profile; exported backups are unaffected.</p></div>
+            <button id="eraseButton" class="danger-button">Erase local data</button>
+          </article>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-view="today"><span>●</span>Today</button>
+        <button class="nav-item" data-view="stats"><span>▥</span>Stats</button>
+        <button class="nav-item" data-view="calendar"><span>▦</span>Calendar</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span>Settings</button>
+      </nav>
+    </div>
+
+    <div id="cravingSheet" class="sheet-backdrop" hidden>
+      <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-handle"></div>
+        <div class="section-heading"><div><p class="eyebrow">OPTIONAL DETAILS</p><h2 id="sheetTitle">How strong is it?</h2></div><button id="closeSheet" class="icon-button" aria-label="Close">×</button></div>
+        <div class="intensity-options" role="group" aria-label="Craving intensity">
+          <button data-intensity="mild"><span>1</span>Mild</button>
+          <button data-intensity="moderate"><span>2</span>Moderate</button>
+          <button data-intensity="strong"><span>3</span>Strong</button>
+        </div>
+        <details>
+          <summary>Add cue or trigger</summary>
+          <div class="detail-fields">
+            <label>Feeling<select id="emotionSelect"><option value="">Not selected</option><option>Stressed</option><option>Bored</option><option>Anxious</option><option>Low</option><option>Angry</option><option>Happy</option><option>Tired</option></select></label>
+            <label>Situation<select id="situationSelect"><option value="">Not selected</option><option>After duty</option><option>Before sleep</option><option>After food</option><option>Gaming</option><option>Studying</option><option>With friends</option><option>Alone</option></select></label>
+            <label>Short note<textarea id="cravingNote" maxlength="180" placeholder="Optional"></textarea></label>
+            <button id="saveDetailsButton" class="primary-button">Save details</button>
+          </div>
+        </details>
+        <button id="skipDetailsButton" class="text-button wide">Skip — it is already recorded</button>
+      </section>
+    </div>
+
+    <div id="editDialog" class="sheet-backdrop" hidden>
+      <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+        <div class="sheet-handle"></div>
+        <div class="section-heading"><h2 id="editTitle">Today's log</h2><button id="closeEdit" class="icon-button" aria-label="Close">×</button></div>
+        <div id="editList" class="event-list edit-list"></div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast" hidden><span id="toastMessage"></span><button id="undoButton">Undo</button></div>
+    <script src="app.js" defer></script>
+  </body>
+</html>
